@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Newsletter Reader</title>
+  <script src="https://www.gstatic.com/firebasejs/12.8.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/12.8.0/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/12.8.0/firebase-app-check-compat.js"></script>
+  <style>
+    body { font-family: sans-serif; padding: 20px; line-height: 1.6; }
+    button { margin-bottom: 20px; }
+  </style>
+</head>
+<body>
+  <button onclick="window.close()">Close</button>
+  <div id="content"></div>
+
+  <script>
+    // --- Firebase Setup ---
+    const firebaseConfig = {
+      apiKey: "AIzaSyBc28l2Ct6vwHXf-X3j9ziGaZ52tRpJ0g8",
+      authDomain: "readbot-486010.firebaseapp.com",
+      projectId: "readbot-486010",
+      storageBucket: "readbot-486010.firebasestorage.app",
+      messagingSenderId: "856508915129",
+      appId: "1:856508915129:web:a4ab30adaa8278dfd26a68"
+    };
+    firebase.initializeApp(firebaseConfig);
+    const appCheck = firebase.appCheck();
+    appCheck.activate('6Lc-N1wsAAAAAFFFU-xexTxklhthmpmD9kA0p2sP', true);
+    const db = firebase.firestore();
+
+    const contentEl = document.getElementById("content");
+
+    // --- Get message ID from URL ---
+    const params = new URLSearchParams(window.location.search);
+    const msgId = params.get("id");
+
+    if (!msgId) {
+      contentEl.innerHTML = "<p>Invalid newsletter ID.</p>";
+    } else {
+      db.collection("newsletters").doc(msgId).get()
+        .then(doc => {
+          if (!doc.exists) {
+            contentEl.innerHTML = "<p>Newsletter not found.</p>";
+            return;
+          }
+          const data = doc.data();
+          contentEl.innerHTML = `
+            <h1>${data.subject}</h1>
+            <h4>From: ${data.sender}</h4>
+            <hr>
+            ${data.content}
+          `;
+        });
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>My Newsletters</title>
+  <script src="https://www.gstatic.com/firebasejs/12.8.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/12.8.0/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/12.8.0/firebase-app-check-compat.js"></script>
+  <style>
+    body { font-family: sans-serif; padding: 20px; }
+    li { cursor: pointer; margin-bottom: 10px; }
+    a { text-decoration: none; color: #1a0dab; }
+  </style>
+</head>
+<body>
+  <h1>Newsletters</h1>
+  <ul id="newsletter-list"></ul>
+
+  <script>
+    // --- Firebase Setup ---
+    const firebaseConfig = {
+      apiKey: "AIzaSyBc28l2Ct6vwHXf-X3j9ziGaZ52tRpJ0g8",
+      authDomain: "readbot-486010.firebaseapp.com",
+      projectId: "readbot-486010",
+      storageBucket: "readbot-486010.firebasestorage.app",
+      messagingSenderId: "856508915129",
+      appId: "1:856508915129:web:a4ab30adaa8278dfd26a68"
+    };
+    firebase.initializeApp(firebaseConfig);
+
+    const appCheck = firebase.appCheck();
+    appCheck.activate('6Lc-N1wsAAAAAFFFU-xexTxklhthmpmD9kA0p2sP', true);
+
+    const db = firebase.firestore();
+
+    const listEl = document.getElementById("newsletter-list");
+
+    // --- Fetch newsletters ---
+    db.collection("newsletters")
+      .orderBy("timestamp", "desc")
+      .get()
+      .then(snapshot => {
+        snapshot.forEach(doc => {
+          const data = doc.data();
+          const li = document.createElement("li");
+
+          // Link opens reader.html in a new tab with message ID
+          li.innerHTML = `
+            <a href="reader.html?id=${doc.id}" target="_blank">
+              <b>${data.subject}</b> - ${data.sender} (${new Date(data.timestamp*1000).toLocaleDateString()})
+            </a>
+          `;
+          listEl.appendChild(li);
+        });
+      });
+  </script>
+</body>
+</html>
+

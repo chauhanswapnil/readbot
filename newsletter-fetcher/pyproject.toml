@@ -1,0 +1,14 @@
+[project]
+name = "newsletter-fetcher"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "functions-framework>=3.10.0",
+    "google-api-python-client>=2.188.0",
+    "google-auth>=2.48.0",
+    "google-auth-oauthlib>=1.2.4",
+    "google-cloud-firestore>=2.23.0",
+    "google-cloud-secret-manager>=2.26.0",
+]
