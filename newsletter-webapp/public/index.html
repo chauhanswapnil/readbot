@@ -2,18 +2,37 @@
 <html>
 <head>
   <title>My Newsletters</title>
+
+  <link rel="stylesheet" type="text/css" href="index.css">
   <script src="https://www.gstatic.com/firebasejs/12.8.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/12.8.0/firebase-firestore-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/12.8.0/firebase-app-check-compat.js"></script>
-  <style>
-    body { font-family: sans-serif; padding: 20px; }
-    li { cursor: pointer; margin-bottom: 10px; }
-    a { text-decoration: none; color: #1a0dab; }
-  </style>
+
 </head>
 <body>
-  <h1>Newsletters</h1>
-  <ul id="newsletter-list"></ul>
+    <div class="header">
+        <h1>Newsletters</h1>
+        <button id="theme-toggle">&#127769;</button>
+    </div>
+
+  <div class="container">
+    <input
+      id="search"
+      type="text"
+      placeholder="Search..."
+    />
+
+    <table>
+      <thead>
+        <tr>
+          <th>Date</th>
+          <th>Sender</th>
+          <th>Title</th>
+        </tr>
+      </thead>
+      <tbody id="newsletter-body"></tbody>
+    </table>
+  </div>
 
   <script>
     // --- Firebase Setup ---
@@ -31,27 +50,68 @@
     appCheck.activate('6Lc-N1wsAAAAAFFFU-xexTxklhthmpmD9kA0p2sP', true);
 
     const db = firebase.firestore();
+    const tbody = document.getElementById("newsletter-body");
+    const searchInput = document.getElementById("search");
 
-    const listEl = document.getElementById("newsletter-list");
+    let newsletters = [];
+
+    function renderTable(filter = "") {
+      tbody.innerHTML = "";
+      const q = filter.toLowerCase();
+
+      newsletters
+        .filter(n =>
+          n.subject.toLowerCase().includes(q) ||
+          n.sender.toLowerCase().includes(q)
+        )
+        .forEach(n => {
+          const tr = document.createElement("tr");
+          tr.innerHTML = `
+            <td>${n.date}</td>
+            <td>${n.sender}</td>
+            <td>
+              <a href="reader.html?id=${n.id}" target="_blank">
+                ${n.subject}
+              </a>
+            </td>
+          `;
+          tbody.appendChild(tr);
+        });
+    }
 
     // --- Fetch newsletters ---
     db.collection("newsletters")
       .orderBy("timestamp", "desc")
       .get()
       .then(snapshot => {
-        snapshot.forEach(doc => {
-          const data = doc.data();
-          const li = document.createElement("li");
-
-          // Link opens reader.html in a new tab with message ID
-          li.innerHTML = `
-            <a href="reader.html?id=${doc.id}" target="_blank">
-              <b>${data.subject}</b> - ${data.sender} (${new Date(data.timestamp*1000).toLocaleDateString()})
-            </a>
-          `;
-          listEl.appendChild(li);
+        newsletters = snapshot.docs.map(doc => {
+          const d = doc.data();
+          return {
+            id: doc.id,
+            subject: d.subject || "",
+            sender: d.sender || "",
+            date: new Date(d.timestamp * 1000).toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" })
+          };
         });
+        renderTable();
       });
+
+    searchInput.addEventListener("input", e => {
+      renderTable(e.target.value);
+    });
+    const toggle = document.getElementById("theme-toggle");
+    const root = document.documentElement;
+
+    const saved = localStorage.getItem("theme");
+    if (!saved && window.matchMedia("(prefers-color-scheme: dark)").matches) {
+        root.dataset.theme = "dark";
+    }
+   
+    toggle.addEventListener("click", () => {
+      const next = root.dataset.theme === "dark" ? "light" : "dark";
+      root.dataset.theme = next;
+      localStorage.setItem("theme", next);
+    });
   </script>
 </body>
 </html>
